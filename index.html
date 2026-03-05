@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fun Quiz for Haidingum</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap');
+
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --accent: #FFE66D;
+            --dark: #2C3E50;
+            --light: #F7F9FC;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #FF9A9E 0%, #FECFEF 99%, #FECFEF 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 90%;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            text-shadow: 2px 2px 0px var(--accent);
+        }
+
+        p {
+            font-size: 1.2rem;
+            color: var(--dark);
+            margin-bottom: 2rem;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            position: relative;
+            min-height: 150px; /* Space for buttons */
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Fredoka One', cursive;
+            transition: transform 0.2s, background 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .btn-yes {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        .btn-no {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-gay {
+            background-color: var(--accent);
+            color: var(--dark);
+        }
+
+        /* Utility to hide screens */
+        .hidden {
+            display: none !important;
+        }
+
+        /* The growing button animation */
+        .grow-btn {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Success Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            animation: popIn 0.5s ease;
+            max-width: 80%;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .emoji {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-20px);}
+            60% {transform: translateY(-10px);}
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Screen 1: Age Check -->
+    <div id="screen-age" class="container">
+        <span class="emoji">🔞</span>
+        <h1>Age Check</h1>
+        <p>Are you 18 years old or older?</p>
+        <div class="btn-group">
+            <button class="btn-yes" onclick="goToFriendScreen()">Yes</button>
+            <button class="btn-no" onclick="alert('Go home and play outside!')">No</button>
+        </div>
+    </div>
+
+    <!-- Screen 2: Friend Check -->
+    <div id="screen-friend" class="container hidden">
+        <span class="emoji">🤝</span>
+        <h1>Friend Check</h1>
+        <p>Are you a friend of Haidingum?</p>
+        <div class="btn-group">
+            <button class="btn-yes" onclick="goToLoveScreen()">Yes</button>
+            <button class="btn-no" onclick="goToLoveScreen()">No</button>
+            <button class="btn-gay" onclick="alert('That is valid too! 🏳️‍🌈')">I'm gay</button>
+        </div>
+    </div>
+
+    <!-- Screen 3: Love Check -->
+    <div id="screen-love" class="container hidden">
+        <span class="emoji">❤️</span>
+        <h1>Love Check</h1>
+        <p>Does Nyea Nyea love Haidingum?</p>
+        <div class="btn-group">
+            <button class="btn-yes" onclick="makeNoBigger()">Yes</button>
+            <button id="btn-no-love" class="btn-no grow-btn" onclick="showSuccess()">No</button>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <span class="emoji">🎉</span>
+            <h1>Congratulations!</h1>
+            <p>You have completed the questions.</p>
+            <p style="color: var(--primary); font-weight: bold;">Lots of love from nielit.</p>
+            <button class="btn-yes" onclick="location.reload()">Restart</button>
+        </div>
+    </div>
+
+    <script>
+        // Variables to track button size
+        let buttonSize = 1;
+        let buttonPadding = 15;
+
+        function hideAllScreens() {
+            document.getElementById('screen-age').classList.add('hidden');
+            document.getElementById('screen-friend').classList.add('hidden');
+            document.getElementById('screen-love').classList.add('hidden');
+        }
+
+        function goToFriendScreen() {
+            hideAllScreens();
+            document.getElementById('screen-friend').classList.remove('hidden');
+        }
+
+        function goToLoveScreen() {
+            hideAllScreens();
+            document.getElementById('screen-love').classList.remove('hidden');
+        }
+
+        function makeNoBigger() {
+            const noBtn = document.getElementById('btn-no-love');
+            
+            // Increase size aggressively
+            buttonSize += 0.5;
+            buttonPadding += 5;
+
+            // Apply styles
+            noBtn.style.transform = `scale(${buttonSize})`;
+            noBtn.style.padding = `${buttonPadding}px ${buttonPadding * 2}px`;
+            noBtn.style.zIndex = "10"; // Make sure it stays on top
+            
+            // Add a funny shake effect
+            noBtn.style.animation = "bounce 0.5s";
+            
+            // Change text to be more annoying
+            const texts = ["No?", "Really?", "Are you sure?", "Click No!", "I dare you!", "NOOOO"];
+            noBtn.innerText = texts[Math.floor(Math.random() * texts.length)];
+        }
+
+        function showSuccess() {
+            document.getElementById('success-modal').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
